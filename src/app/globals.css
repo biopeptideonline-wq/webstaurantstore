@@ -1386,6 +1386,9 @@ textarea:focus-visible {
 
 .modal-card {
   width: min(100%, 570px);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid #e4e9ed;
   border-radius: 9px;
@@ -1427,6 +1430,8 @@ textarea:focus-visible {
 }
 
 .modal-form {
+  min-height: 0;
+  overflow-y: auto;
   padding: 19px 23px 21px;
 }
 
@@ -1860,7 +1865,7 @@ textarea:focus-visible {
 
   .modal-card {
     max-height: calc(100vh - 24px);
-    overflow-y: auto;
+    overflow: hidden;
   }
 
   .modal-header {
