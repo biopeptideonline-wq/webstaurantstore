@@ -10,6 +10,7 @@ import type {
 } from "@/lib/storefront-content-types";
 import { readCatalog, CatalogError } from "@/lib/catalog-db";
 import { hasAdminSession, isAdminAuthConfigured } from "@/lib/admin-auth";
+import { isValidContentImageUrl } from "@/lib/image-url";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -37,11 +38,11 @@ function text(value: unknown, name: string, maxLength = 2000) {
 
 function imagePath(value: unknown, name: string) {
   const imageUrl = text(value, name, 500);
-  if (
-    imageUrl &&
-    !/^\/(?:uploads|image)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:avif|gif|webp|png|jpe?g)$/i.test(imageUrl)
-  ) {
-    throw new CatalogError(`"${name}" must be a local image path.`, 400);
+  if (imageUrl && !isValidContentImageUrl(imageUrl)) {
+    throw new CatalogError(
+      `"${name}" must be a local image path or a Vercel Blob image URL.`,
+      400,
+    );
   }
   return imageUrl;
 }

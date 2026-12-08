@@ -12,6 +12,7 @@ import {
   type ProductSpecification,
 } from "@/lib/catalog-db";
 import { hasAdminSession, isAdminAuthConfigured } from "@/lib/admin-auth";
+import { isValidProductImageUrl } from "@/lib/image-url";
 
 type Entity = "category" | "product";
 type RequestBody = Record<string, unknown>;
@@ -92,8 +93,11 @@ function readProductInput(body: RequestBody): ProductInput {
     throw new CatalogError('"price" must be a non-negative number.', 400);
   }
   const imageUrl = requireText(body, "imageUrl", { optional: true });
-  if (imageUrl && !/^\/(?:image\/products|uploads)\/[A-Za-z0-9_-]+\.(?:avif|gif|webp|png|jpe?g)$/i.test(imageUrl)) {
-    throw new CatalogError('"imageUrl" must point to a local image in /image/products/ or /uploads/.', 400);
+  if (imageUrl && !isValidProductImageUrl(imageUrl)) {
+    throw new CatalogError(
+      '"imageUrl" must be a local image in /image/products/ or /uploads/, or a Vercel Blob image URL.',
+      400,
+    );
   }
   if (body.status !== "Active" && body.status !== "Draft") {
     throw new CatalogError('"status" must be "Active" or "Draft".', 400);

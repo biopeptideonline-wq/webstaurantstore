@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { put } from "@vercel/blob";
+import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { hasAdminSession, isAdminAuthConfigured } from "@/lib/admin-auth";
 
 const MAX_FILE_SIZE = 12 * 1024 * 1024;
@@ -12,13 +14,111 @@ const supportedImages: Record<string, string> = {
   "image/webp": "webp",
 };
 
-export async function POST(request: Request) {
+const MISSING_PRODUCTION_STORAGE_ERROR =
+  "Image storage is not configured for production. Connect a Vercel Blob store (BLOB_READ_WRITE_TOKEN) in your deployment environment.";
+
+function hasBlobStorage() {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
+}
+
+function isProductionRuntime() {
+  return process.env.VERCEL === "1" || process.env.NODE_ENV === "production";
+}
+
+function authErrorResponse(request: Request) {
   if (!isAdminAuthConfigured()) {
     return Response.json({ error: "Admin sign-in is not configured." }, { status: 503 });
   }
   if (!hasAdminSession(request)) {
     return Response.json({ error: "Sign in to upload storefront images." }, { status: 401 });
   }
+  return null;
+}
+
+export async function GET(request: Request) {
+  const authError = authErrorResponse(request);
+  if (authError) return authError;
+
+  if (hasBlobStorage()) {
+    return Response.json({
+      mode: "blob",
+      configured: true,
+      maxBytes: MAX_FILE_SIZE,
+    });
+  }
+
+  if (isProductionRuntime()) {
+    return Response.json(
+      {
+        mode: "unconfigured",
+        configured: false,
+        maxBytes: MAX_FILE_SIZE,
+        error: MISSING_PRODUCTION_STORAGE_ERROR,
+      },
+      { status: 503 },
+    );
+  }
+
+  return Response.json({
+    mode: "local",
+    configured: true,
+    maxBytes: MAX_FILE_SIZE,
+  });
+}
+
+async function handleBlobClientUpload(request: Request) {
+  if (!hasBlobStorage()) {
+    return Response.json(
+      {
+        error: isProductionRuntime()
+          ? MISSING_PRODUCTION_STORAGE_ERROR
+          : "Vercel Blob is not configured locally (BLOB_READ_WRITE_TOKEN is unset).",
+      },
+      { status: 503 },
+    );
+  }
+
+  let body: HandleUploadBody;
+  try {
+    body = (await request.json()) as HandleUploadBody;
+  } catch {
+    return Response.json({ error: "Invalid upload request body." }, { status: 400 });
+  }
+
+  if (body?.type !== "blob.upload-completed") {
+    const authError = authErrorResponse(request);
+    if (authError) return authError;
+  }
+
+  try {
+    const jsonResponse = await handleUpload({
+      body,
+      request,
+      onBeforeGenerateToken: async () => ({
+        allowedContentTypes: Object.keys(supportedImages),
+        maximumSizeInBytes: MAX_FILE_SIZE,
+        addRandomSuffix: true,
+      }),
+      onUploadCompleted: async () => {},
+    });
+    return Response.json(jsonResponse);
+  } catch (error) {
+    console.error("Vercel Blob client upload failed:", error);
+    return Response.json(
+      { error: error instanceof Error ? error.message : "The image could not be saved." },
+      { status: 400 },
+    );
+  }
+}
+
+export async function POST(request: Request) {
+  const contentType = request.headers.get("content-type") ?? "";
+  if (contentType.includes("application/json")) {
+    return handleBlobClientUpload(request);
+  }
+
+  const authError = authErrorResponse(request);
+  if (authError) return authError;
 
   let formData: FormData;
   try {
@@ -41,8 +141,29 @@ export async function POST(request: Request) {
     );
   }
 
+  const filename = `${randomUUID()}.${extension}`;
+
+  if (hasBlobStorage()) {
+    try {
+      const blob = await put(`uploads/${filename}`, file, {
+        access: "public",
+        contentType: file.type,
+      });
+      return Response.json({ imageUrl: blob.url }, { status: 201 });
+    } catch (error) {
+      console.error("Vercel Blob upload failed:", error);
+      return Response.json(
+        { error: "The image could not be saved to Vercel Blob storage." },
+        { status: 500 },
+      );
+    }
+  }
+
+  if (isProductionRuntime()) {
+    return Response.json({ error: MISSING_PRODUCTION_STORAGE_ERROR }, { status: 503 });
+  }
+
   try {
-    const filename = `${randomUUID()}.${extension}`;
     const uploadDirectory = path.join(process.cwd(), "public", "uploads");
     await mkdir(uploadDirectory, { recursive: true });
     await writeFile(
@@ -53,6 +174,6 @@ export async function POST(request: Request) {
     return Response.json({ imageUrl: `/uploads/${filename}` }, { status: 201 });
   } catch (error) {
     console.error("Storefront image upload failed:", error);
-    return Response.json({ error: "The image could not be saved." }, { status: 500 });
+    return Response.json({ error: "The image could not be saved locally." }, { status: 500 });
   }
 }
