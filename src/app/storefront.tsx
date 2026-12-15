@@ -97,6 +97,8 @@ export function StorefrontLayout({ children }: StorefrontProps) {
             <ul>
               <li><Link href="/categories/restaurant-equipment">Product Catalog</Link></li>
               <li><Link href="/#best-sellers">Best Selling Products</Link></li>
+              <li><a href="mailto:help@webstaurantstore.shop">help@webstaurantstore.shop</a></li>
+              <li><a href="mailto:orders@webstaurantstore.shop">orders@webstaurantstore.shop</a></li>
             </ul>
           </nav>
           <nav className="store-footer-column" aria-label="About and policies">
@@ -399,6 +401,7 @@ function StorefrontContentSections({
                     : undefined;
                   const departmentKey = department ? getFeaturedDepartmentKey(department) : null;
                   const image = section.itemImages?.[category.id] ??
+                    category.imageUrl ??
                     FEATURED_CATEGORY_IMAGES[normalizeCategoryKey(category.name)] ??
                     (departmentKey === "cooking-equipment"
                       ? "/image/re-cooking-equipment.webp"
@@ -464,6 +467,7 @@ export async function SearchCatalog({
         product.sku,
         product.description,
         product.categoryName,
+        product.keywords,
       ].some((value) => value.toLocaleLowerCase().includes(normalizedQuery)),
   );
 
@@ -833,6 +837,7 @@ const FEATURED_CATEGORY_IMAGES: Record<string, string> = {
 };
 
 function getCategoryImage(category: CatalogCategory, departmentKey = getFeaturedDepartmentKey(category)) {
+  if (category.imageUrl) return category.imageUrl;
   return FEATURED_CATEGORY_IMAGES[normalizeCategoryKey(category.name)] ??
     (category.parentId === "cooking-equipment" || departmentKey === "cooking-equipment"
       ? "/image/re-cooking-equipment.webp"

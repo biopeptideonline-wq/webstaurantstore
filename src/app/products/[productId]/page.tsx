@@ -29,9 +29,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = `/products/${encodeURIComponent(product.id)}`;
   const title = product.seoTitle?.trim() || product.name;
   const description = product.seoDescription?.trim() || product.description || `View product details and current price for ${product.name}.`;
+  const keywords = product.keywords
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
   return {
     title,
     description,
+    keywords: keywords.length > 0 ? keywords : undefined,
     alternates: { canonical },
     robots: { index: product.seoIndexable, follow: true },
     openGraph: {

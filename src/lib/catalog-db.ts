@@ -6,6 +6,7 @@ import {
 export type CategoryInput = {
   name: string;
   description: string;
+  imageUrl: string | null;
   parentId: string | null;
   seoTitle: string;
   seoDescription: string;
@@ -24,6 +25,7 @@ export type ProductInput = {
   imageUrl: string | null;
   status: "Active" | "Draft";
   categoryId: string;
+  keywords: string;
   seoTitle: string;
   seoDescription: string;
   seoIndexable: boolean;
@@ -33,6 +35,7 @@ export type CatalogCategory = {
   id: string;
   name: string;
   description: string;
+  imageUrl: string | null;
   parentId: string | null;
   createdAt: string;
   updatedAt: string;
@@ -55,6 +58,7 @@ export type CatalogProduct = {
   categoryName: string;
   createdAt: string;
   updatedAt: string;
+  keywords: string;
   seoTitle: string | null;
   seoDescription: string | null;
   seoIndexable: boolean;
@@ -96,12 +100,14 @@ async function ensureSeoColumns() {
   if (!seoColumnsReady) {
     const sql = getSql();
     seoColumnsReady = (async () => {
+      await sql`ALTER TABLE catalog_categories ADD COLUMN IF NOT EXISTS image_url text`;
       await sql`ALTER TABLE catalog_categories ADD COLUMN IF NOT EXISTS seo_title text`;
       await sql`ALTER TABLE catalog_categories ADD COLUMN IF NOT EXISTS seo_description text`;
       await sql`ALTER TABLE catalog_categories ADD COLUMN IF NOT EXISTS seo_indexable boolean NOT NULL DEFAULT true`;
       await sql`ALTER TABLE catalog_products ADD COLUMN IF NOT EXISTS seo_title text`;
       await sql`ALTER TABLE catalog_products ADD COLUMN IF NOT EXISTS seo_description text`;
       await sql`ALTER TABLE catalog_products ADD COLUMN IF NOT EXISTS seo_indexable boolean NOT NULL DEFAULT true`;
+      await sql`ALTER TABLE catalog_products ADD COLUMN IF NOT EXISTS keywords text NOT NULL DEFAULT ''`;
       await sql`ALTER TABLE catalog_products ADD COLUMN IF NOT EXISTS features text NOT NULL DEFAULT ''`;
       await sql`ALTER TABLE catalog_products ADD COLUMN IF NOT EXISTS specifications jsonb NOT NULL DEFAULT '[]'::jsonb`;
     })().catch((error: unknown) => {
@@ -117,7 +123,7 @@ export async function readCatalog() {
   const sql = getSql();
   const [categoryRows, productRows] = await Promise.all([
     sql`
-      SELECT id, name, description, parent_id AS "parentId", created_at::text AS "createdAt",
+      SELECT id, name, description, image_url AS "imageUrl", parent_id AS "parentId", created_at::text AS "createdAt",
         updated_at::text AS "updatedAt",
         seo_title AS "seoTitle", seo_description AS "seoDescription", seo_indexable AS "seoIndexable"
       FROM catalog_categories
@@ -138,6 +144,7 @@ export async function readCatalog() {
         category.name AS "categoryName",
         product.created_at::text AS "createdAt",
         product.updated_at::text AS "updatedAt",
+        product.keywords,
         product.seo_title AS "seoTitle",
         product.seo_description AS "seoDescription",
         product.seo_indexable AS "seoIndexable"
@@ -151,6 +158,7 @@ export async function readCatalog() {
       id: String(row.id),
       name: String(row.name),
       description: String(row.description),
+      imageUrl: typeof row.imageUrl === "string" ? row.imageUrl : null,
       parentId: typeof row.parentId === "string" ? row.parentId : null,
       createdAt: String(row.createdAt),
       updatedAt: String(row.updatedAt),
@@ -172,6 +180,7 @@ export async function readCatalog() {
       categoryName: String(row.categoryName),
       createdAt: String(row.createdAt),
       updatedAt: String(row.updatedAt),
+      keywords: String(row.keywords ?? ""),
       seoTitle: typeof row.seoTitle === "string" ? row.seoTitle : null,
       seoDescription: typeof row.seoDescription === "string" ? row.seoDescription : null,
       seoIndexable: row.seoIndexable !== false,
@@ -196,9 +205,9 @@ export async function createCategory(input: CategoryInput) {
   const sql = getSql();
   await sql`
     INSERT INTO catalog_categories
-      (id, name, description, parent_id, seo_title, seo_description, seo_indexable)
+      (id, name, description, image_url, parent_id, seo_title, seo_description, seo_indexable)
     VALUES (
-      ${crypto.randomUUID()}, ${input.name}, ${input.description}, ${input.parentId},
+      ${crypto.randomUUID()}, ${input.name}, ${input.description}, ${input.imageUrl}, ${input.parentId},
       ${input.seoTitle}, ${input.seoDescription}, ${input.seoIndexable}
     )
   `;
@@ -206,13 +215,13 @@ export async function createCategory(input: CategoryInput) {
 
 export async function updateCategory(
   id: string,
-  input: Pick<CategoryInput, "name" | "description" | "seoTitle" | "seoDescription" | "seoIndexable">,
+  input: Pick<CategoryInput, "name" | "description" | "imageUrl" | "seoTitle" | "seoDescription" | "seoIndexable">,
 ) {
   await ensureSeoColumns();
   const sql = getSql();
   const rows = await sql`
     UPDATE catalog_categories
-    SET name = ${input.name}, description = ${input.description},
+    SET name = ${input.name}, description = ${input.description}, image_url = ${input.imageUrl},
       seo_title = ${input.seoTitle}, seo_description = ${input.seoDescription},
       seo_indexable = ${input.seoIndexable}, updated_at = now()
     WHERE id = ${id}
@@ -249,7 +258,7 @@ export async function createProduct(input: ProductInput) {
   await sql`
     INSERT INTO catalog_products
       (id, name, sku, description, price, image_url, status, category_id,
-        seo_title, seo_description, seo_indexable, features, specifications)
+        keywords, seo_title, seo_description, seo_indexable, features, specifications)
     VALUES (
       ${crypto.randomUUID()},
       ${input.name},
@@ -259,6 +268,7 @@ export async function createProduct(input: ProductInput) {
       ${input.imageUrl},
       ${input.status},
       ${input.categoryId},
+      ${input.keywords},
       ${input.seoTitle}, ${input.seoDescription}, ${input.seoIndexable}, ${input.features}, ${JSON.stringify(input.specifications)}::jsonb
     )
   `;
@@ -279,6 +289,7 @@ export async function updateProduct(id: string, input: ProductInput) {
       image_url = ${input.imageUrl},
       status = ${input.status},
       category_id = ${input.categoryId},
+      keywords = ${input.keywords},
       seo_title = ${input.seoTitle},
       seo_description = ${input.seoDescription},
       seo_indexable = ${input.seoIndexable},

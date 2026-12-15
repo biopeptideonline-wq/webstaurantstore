@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { createContext, useContext, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
-import { Heart, Package, ShoppingCart, Zap } from "lucide-react";
+import { Check, Heart, Package, ShoppingCart, Zap } from "lucide-react";
 import type { CatalogProduct } from "@/lib/catalog-db";
 import { formatPrice } from "@/lib/format-price";
 
@@ -23,7 +23,7 @@ type StoreState = {
 };
 
 type StoreContextValue = StoreState & {
-  addToCart: (productId: string, quantity?: number) => void;
+  addToCart: (productId: string, quantity?: number, productName?: string) => void;
   updateCartQuantity: (productId: string, quantity: number) => void;
   removeFromCart: (productId: string) => void;
   clearCart: () => void;
@@ -144,10 +144,18 @@ function saveCart(cart: CartLine[]) {
 
 export function StorefrontStateProvider({ children }: { children: React.ReactNode }) {
   const state = useSyncExternalStore(subscribe, getSnapshot, () => emptyState);
+  const [cartNotice, setCartNotice] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const value: StoreContextValue = {
     ...state,
-    addToCart(productId, quantity = 1) {
+    addToCart(productId, quantity = 1, productName) {
       const cart = getSnapshot().cart;
       const existing = cart.find((line) => line.productId === productId);
       saveCart(
@@ -159,6 +167,13 @@ export function StorefrontStateProvider({ children }: { children: React.ReactNod
             )
           : [...cart, { productId, quantity }],
       );
+      setCartNotice(
+        productName
+          ? `Added ${quantity} × ${productName} to cart.`
+          : `Added ${quantity} item${quantity === 1 ? "" : "s"} to cart.`,
+      );
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => setCartNotice(null), 3500);
     },
     updateCartQuantity(productId, quantity) {
       const safeQuantity = Number.isFinite(quantity)
@@ -191,6 +206,14 @@ export function StorefrontStateProvider({ children }: { children: React.ReactNod
   return (
     <StoreContext.Provider value={value}>
       {children}
+      {cartNotice && (
+        <div className="store-cart-toast" role="status" aria-live="polite">
+          <span>{cartNotice}</span>
+          <Link className="store-cart-toast-link" href="/cart" onClick={() => setCartNotice(null)}>
+            View cart
+          </Link>
+        </div>
+      )}
       {state.storageError && (
         <div className="store-storage-alert" role="alert">
           {state.storageError}
@@ -286,14 +309,30 @@ export function StoreProductActions({
   showQuantity?: boolean;
 }) {
   const { addToCart } = useStorefrontState();
+  const [justAdded, setJustAdded] = useState(false);
+  const addedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current !== null) window.clearTimeout(addedTimerRef.current);
+    };
+  }, []);
+
+  function triggerAdd(quantity = 1) {
+    addToCart(product.id, quantity, product.name);
+    setJustAdded(true);
+    if (addedTimerRef.current !== null) window.clearTimeout(addedTimerRef.current);
+    addedTimerRef.current = window.setTimeout(() => setJustAdded(false), 1800);
+  }
+
   const addButton = (
     <button
-      className="store-add-to-cart"
-      onClick={showQuantity ? undefined : () => addToCart(product.id)}
+      className={`store-add-to-cart${justAdded ? " is-added" : ""}`}
+      onClick={showQuantity ? undefined : () => triggerAdd(1)}
       type={showQuantity ? "submit" : "button"}
     >
-      <ShoppingCart size={17} aria-hidden="true" />
-      Add to Cart
+      {justAdded ? <Check size={17} aria-hidden="true" /> : <ShoppingCart size={17} aria-hidden="true" />}
+      {justAdded ? "Added" : "Add to Cart"}
     </button>
   );
 
@@ -311,7 +350,7 @@ export function StoreProductActions({
       return;
     }
 
-    addToCart(product.id, quantity);
+    triggerAdd(quantity);
   }
 
   if (showQuantity) {

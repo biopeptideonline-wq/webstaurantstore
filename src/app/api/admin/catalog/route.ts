@@ -12,7 +12,7 @@ import {
   type ProductSpecification,
 } from "@/lib/catalog-db";
 import { hasAdminSession, isAdminAuthConfigured } from "@/lib/admin-auth";
-import { isValidProductImageUrl } from "@/lib/image-url";
+import { isValidContentImageUrl, isValidProductImageUrl } from "@/lib/image-url";
 
 type Entity = "category" | "product";
 type RequestBody = Record<string, unknown>;
@@ -79,9 +79,17 @@ function readCategoryInput(body: RequestBody): CategoryInput {
   if (parentId !== null && parentId !== undefined && typeof parentId !== "string") {
     throw new CatalogError('"parentId" must be a category id or null.', 400);
   }
+  const imageUrl = requireText(body, "imageUrl", { optional: true });
+  if (imageUrl && !isValidContentImageUrl(imageUrl)) {
+    throw new CatalogError(
+      '"imageUrl" must be a local image path or a Vercel Blob image URL.',
+      400,
+    );
+  }
   return {
     name: requireText(body, "name"),
     description: requireText(body, "description", { optional: true }),
+    imageUrl: imageUrl || null,
     parentId: typeof parentId === "string" && parentId ? parentId : null,
     ...readSeoFields(body),
   };
@@ -115,6 +123,10 @@ function readProductInput(body: RequestBody): ProductInput {
     }
     return { name, value };
   });
+  const keywords = requireText(body, "keywords", { optional: true });
+  if (keywords.length > 500) {
+    throw new CatalogError('"keywords" cannot exceed 500 characters.', 400);
+  }
   return {
     name: requireText(body, "name"),
     sku: requireText(body, "sku"),
@@ -125,6 +137,7 @@ function readProductInput(body: RequestBody): ProductInput {
     imageUrl: imageUrl || null,
     status: body.status,
     categoryId: requireText(body, "categoryId"),
+    keywords,
     ...readSeoFields(body),
   };
 }
@@ -210,10 +223,14 @@ export async function PUT(request: Request) {
     const entity = requireEntity(body);
     const id = requireText(body, "id");
     if (entity === "category") {
+      const category = readCategoryInput(body);
       await updateCategory(id, {
-        name: requireText(body, "name"),
-        description: requireText(body, "description", { optional: true }),
-        ...readSeoFields(body),
+        name: category.name,
+        description: category.description,
+        imageUrl: category.imageUrl,
+        seoTitle: category.seoTitle,
+        seoDescription: category.seoDescription,
+        seoIndexable: category.seoIndexable,
       });
     } else {
       await updateProduct(id, readProductInput(body));

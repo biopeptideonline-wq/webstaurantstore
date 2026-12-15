@@ -42,6 +42,7 @@ type Category = {
   id: string;
   name: string;
   description: string;
+  imageUrl: string | null;
   parentId: string | null;
   createdAt: string;
   updatedAt: string;
@@ -64,6 +65,7 @@ type Product = {
   categoryName: string;
   createdAt: string;
   updatedAt: string;
+  keywords: string;
   seoTitle: string | null;
   seoDescription: string | null;
   seoIndexable: boolean;
@@ -373,6 +375,7 @@ export default function CatalogAdmin() {
       imageUrl: String(formData.get("imageUrl") ?? ""),
       categoryId: String(formData.get("categoryId") ?? ""),
       status: String(formData.get("status") ?? "Draft"),
+      keywords: String(formData.get("keywords") ?? "").trim(),
       seoTitle: String(formData.get("seoTitle") ?? "").trim(),
       seoDescription: String(formData.get("seoDescription") ?? "").trim(),
       seoIndexable: formData.get("seoIndexable") === "true",
@@ -392,6 +395,7 @@ export default function CatalogAdmin() {
       id: modal.category?.id,
       name: String(formData.get("name") ?? "").trim(),
       description: String(formData.get("description") ?? "").trim(),
+      imageUrl: String(formData.get("imageUrl") ?? "").trim(),
       parentId: String(formData.get("parentId") ?? "") || null,
       seoTitle: String(formData.get("seoTitle") ?? "").trim(),
       seoDescription: String(formData.get("seoDescription") ?? "").trim(),
@@ -1363,6 +1367,11 @@ function ProductModal({
                 <textarea defaultValue={product?.seoDescription ?? ""} maxLength={320} name="seoDescription" placeholder="A concise, accurate summary of this product" rows={3} />
               </label>
               <label className="form-field full">
+                <span>Keywords</span>
+                <input defaultValue={product?.keywords ?? ""} maxLength={500} name="keywords" placeholder="e.g. commercial range, 6 burner stove, natural gas range" />
+                <small className="field-note">Comma-separated terms used for storefront search and SEO metadata.</small>
+              </label>
+              <label className="form-field full">
                 <span>Search indexing</span>
                 <select defaultValue={product?.seoIndexable === false ? "false" : "true"} name="seoIndexable">
                   <option value="true">Allow search engines to index</option>
@@ -1396,10 +1405,12 @@ function CategoryModal({
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
+  const [imageUrl, setImageUrl] = useState(category?.imageUrl ?? "");
+
   return (
     <ModalShell
       onClose={onClose}
-      subtitle={category ? "Update this category’s name and description." : "Create a category in your store hierarchy."}
+      subtitle={category ? "Update this category’s name, image, and description." : "Create a category in your store hierarchy."}
       title={category ? "Edit category" : "Create a category"}
     >
       <form className="modal-form" onSubmit={onSubmit}>
@@ -1424,6 +1435,15 @@ function CategoryModal({
             <span>Description</span>
             <textarea defaultValue={category?.description} maxLength={1000} name="description" placeholder="A short overview of what belongs in this category..." rows={4} />
           </label>
+          <div className="form-field full">
+            <AdminImageUpload
+              hint="Upload a representative image for this category or subcategory, or paste an image path."
+              label="Category / subcategory image"
+              onChange={setImageUrl}
+              value={imageUrl}
+            />
+            <input name="imageUrl" type="hidden" value={imageUrl} />
+          </div>
           <div className="form-field full seo-fields-panel">
             <strong>Search engine settings</strong>
             <small className="field-note">Leave title and description blank to use the category name and description.</small>

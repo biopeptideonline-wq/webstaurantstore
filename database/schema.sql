@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS catalog_categories (
   id text PRIMARY KEY,
   name text NOT NULL,
   description text NOT NULL DEFAULT '',
+  image_url text,
   parent_id text REFERENCES catalog_categories(id) ON DELETE RESTRICT,
   seo_title text,
   seo_description text,
@@ -23,6 +24,7 @@ CREATE TABLE IF NOT EXISTS catalog_products (
   specifications jsonb NOT NULL DEFAULT '[]'::jsonb,
   price numeric(12, 2) NOT NULL CHECK (price >= 0),
   image_url text,
+  keywords text NOT NULL DEFAULT '',
   seo_title text,
   seo_description text,
   seo_indexable boolean NOT NULL DEFAULT true,
@@ -34,8 +36,14 @@ CREATE TABLE IF NOT EXISTS catalog_products (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE catalog_categories
+  ADD COLUMN IF NOT EXISTS image_url text;
+
 ALTER TABLE catalog_products
   ADD COLUMN IF NOT EXISTS image_url text;
+
+ALTER TABLE catalog_products
+  ADD COLUMN IF NOT EXISTS keywords text NOT NULL DEFAULT '';
 
 ALTER TABLE catalog_products
   ADD COLUMN IF NOT EXISTS features text NOT NULL DEFAULT '';

@@ -32,9 +32,15 @@ export const DEFAULT_PAYMENT_METHODS: StorePaymentMethod[] = [
     active: true,
   },
   {
+    value: "apple-pay",
+    label: "Apple Pay",
+    instructions: "We’ll confirm your order total and provide Apple Pay payment instructions. Please wait for our confirmation before sending payment.",
+    active: true,
+  },
+  {
     value: "bank-transfer",
-    label: "Bank-to-Bank Transfer",
-    instructions: "We’ll confirm your order total and provide bank transfer instructions. Please wait for our confirmation before sending payment.",
+    label: "Bank Transfer (Bank-to-Bank)",
+    instructions: "We’ll confirm your order total and provide bank-to-bank transfer instructions. Please wait for our confirmation before sending payment.",
     active: true,
   },
 ];

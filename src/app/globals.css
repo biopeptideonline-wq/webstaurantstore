@@ -114,7 +114,7 @@ textarea:focus-visible {
 .auth-brand strong {
   display: block;
   color: #fff;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 720;
   letter-spacing: -.025em;
 }
@@ -129,7 +129,7 @@ textarea:focus-visible {
   display: block;
   margin-top: 3px;
   color: #d2e3ca;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .12em;
 }
@@ -137,9 +137,9 @@ textarea:focus-visible {
 .sidebar-label {
   padding: 0 12px;
   color: #d2e3ca;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
-  letter-spacing: .13em;
+  letter-spacing: .1em;
 }
 
 .side-nav {
@@ -171,14 +171,14 @@ textarea:focus-visible {
   display: block;
   width: 100%;
   flex: 0 0 auto;
-  min-height: 32px;
-  padding: 0 9px;
+  min-height: 36px;
+  padding: 0 10px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: #e3efd9;
   text-align: left;
-  font-size: 11px;
+  font-size: 14px;
   transition: background .16s ease, color .16s ease;
 }
 
@@ -197,14 +197,14 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 43px;
+  min-height: 46px;
   padding: 0 12px;
   border: 0;
   border-radius: 7px;
   background: transparent;
   color: #edf5e9;
   text-align: left;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 540;
   transition: background .16s ease, color .16s ease;
 }
@@ -235,7 +235,7 @@ textarea:focus-visible {
 .side-count {
   margin-left: auto;
   color: #d2e3ca;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .is-active .side-count {
@@ -275,12 +275,12 @@ textarea:focus-visible {
 
 .sidebar-help strong {
   color: #fff;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .sidebar-help span:not(.help-icon) {
   color: #a8bbca;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .sidebar-user {
@@ -293,14 +293,14 @@ textarea:focus-visible {
 
 .avatar {
   display: grid;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   place-items: center;
   border-radius: 50%;
   background: #f8d7c6;
   color: #9c431a;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -312,13 +312,13 @@ textarea:focus-visible {
 
 .user-copy strong {
   color: #f6f9fb;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 640;
 }
 
 .user-copy span {
   color: #a7bdcf;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .main-panel {
@@ -345,7 +345,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 9px;
   color: #8492a1;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .breadcrumbs strong {
@@ -365,12 +365,12 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 10px;
+  padding: 7px 12px;
   border: 1px solid #e1e9e9;
   border-radius: 20px;
   background: #fbfdfc;
   color: #5e726c;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 620;
 }
 
@@ -399,7 +399,7 @@ textarea:focus-visible {
 }
 
 .mobile-brand strong {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .content {
@@ -418,15 +418,15 @@ textarea:focus-visible {
 
 .eyebrow {
   color: #7d8b98;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 760;
-  letter-spacing: .13em;
+  letter-spacing: .12em;
 }
 
 .page-heading h1 {
   margin: 7px 0 5px;
   color: #1d2c3b;
-  font-size: 29px;
+  font-size: 32px;
   font-weight: 690;
   letter-spacing: -.045em;
   line-height: 1.15;
@@ -435,20 +435,20 @@ textarea:focus-visible {
 .page-heading p {
   margin: 0;
   color: #738292;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
 .button {
   display: inline-flex;
-  min-height: 38px;
+  min-height: 40px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1px solid transparent;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 670;
   white-space: nowrap;
   transition: background .16s ease, border-color .16s ease, transform .16s ease;
@@ -488,10 +488,10 @@ textarea:focus-visible {
   align-items: flex-start;
   gap: 9px;
   margin: -7px 0 20px;
-  padding: 11px 13px;
+  padding: 12px 14px;
   border: 1px solid transparent;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -567,13 +567,13 @@ textarea:focus-visible {
 
 .stat-copy > span {
   color: #6d7c8b;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 570;
 }
 
 .stat-copy strong {
   color: #223446;
-  font-size: 23px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -.04em;
   line-height: 1.15;
@@ -581,7 +581,7 @@ textarea:focus-visible {
 
 .stat-copy small {
   color: #9aa6b2;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .stat-decoration {
@@ -622,14 +622,14 @@ textarea:focus-visible {
 .panel-heading h2 {
   margin: 0;
   color: #2b3c4d;
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 680;
 }
 
 .panel-heading p {
   margin: 5px 0 0;
   color: #8996a3;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .text-button {
@@ -640,7 +640,7 @@ textarea:focus-visible {
   border: 0;
   background: none;
   color: var(--blue);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 660;
 }
 
@@ -664,14 +664,14 @@ textarea:focus-visible {
 }
 
 .data-table th {
-  height: 38px;
+  height: 42px;
   padding: 0 12px;
   border-top: 1px solid #edf0f3;
   border-bottom: 1px solid #edf0f3;
   color: #8794a0;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 750;
-  letter-spacing: .07em;
+  letter-spacing: .06em;
   white-space: nowrap;
 }
 
@@ -681,11 +681,11 @@ textarea:focus-visible {
 }
 
 .data-table td {
-  height: 62px;
+  height: 64px;
   padding: 8px 12px;
   border-bottom: 1px solid #f0f2f4;
   color: #425466;
-  font-size: 10px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -750,14 +750,14 @@ textarea:focus-visible {
   overflow: hidden;
   max-width: 240px;
   color: #2b3b4b;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 660;
   text-overflow: ellipsis;
 }
 
 .product-title span {
   color: #919da8;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .category-chip {
@@ -768,7 +768,7 @@ textarea:focus-visible {
   border-radius: 4px;
   background: #f4f7f9;
   color: #607183;
-  font-size: 9px;
+  font-size: 12px;
   text-overflow: ellipsis;
 }
 
@@ -781,9 +781,9 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 8px;
+  padding: 5px 9px;
   border-radius: 20px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -808,7 +808,7 @@ textarea:focus-visible {
 .date-cell,
 .muted-cell {
   color: #83909c !important;
-  font-size: 9px !important;
+  font-size: 13px !important;
 }
 
 .row-actions {
@@ -898,41 +898,41 @@ textarea:focus-visible {
 
 .quick-action strong {
   color: #35485a;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 650;
 }
 
 .quick-action small {
   color: #8b98a4;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .catalog-tip {
   display: flex;
   gap: 8px;
   margin: 14px 14px 0;
-  padding: 10px;
+  padding: 12px;
   border-radius: 6px;
   background: #f4f8fb;
 }
 
 .tip-mark {
   display: grid;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
   place-items: center;
   border: 1px solid #a7c3d7;
   border-radius: 50%;
   color: #477da1;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .catalog-tip p {
   margin: 0;
   color: #6e8192;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -959,13 +959,13 @@ textarea:focus-visible {
 }
 
 .segmented-control button {
-  min-height: 27px;
-  padding: 0 10px;
+  min-height: 32px;
+  padding: 0 12px;
   border: 0;
   border-radius: 4px;
   background: transparent;
   color: #71808e;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 590;
   white-space: nowrap;
 }
@@ -978,8 +978,8 @@ textarea:focus-visible {
 
 .search-field {
   display: flex;
-  width: 220px;
-  height: 35px;
+  width: 240px;
+  height: 38px;
   align-items: center;
   gap: 7px;
   padding: 0 10px;
@@ -1001,7 +1001,7 @@ textarea:focus-visible {
   outline: none;
   background: transparent;
   color: #34485a;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .search-field input::placeholder {
@@ -1030,14 +1030,14 @@ textarea:focus-visible {
 
 .table-footer {
   display: flex;
-  min-height: 43px;
+  min-height: 46px;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 0 17px;
   border-top: 1px solid #edf0f3;
   color: #87939e;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .table-footer strong {
@@ -1063,14 +1063,14 @@ textarea:focus-visible {
 
 .inline-empty strong {
   color: #46596b;
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 650;
 }
 
 .inline-empty span {
-  max-width: 310px;
+  max-width: 340px;
   color: #85929e;
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -1106,12 +1106,12 @@ textarea:focus-visible {
 
 .category-summary strong {
   color: #33485a;
-  font-size: 11px;
+  font-size: 15px;
 }
 
 .category-summary span {
   color: #84919d;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .category-toolbar {
@@ -1123,9 +1123,9 @@ textarea:focus-visible {
 
 .toolbar-caption {
   color: #8794a0;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 740;
-  letter-spacing: .09em;
+  letter-spacing: .08em;
 }
 
 .category-table th:first-child,
@@ -1147,7 +1147,7 @@ textarea:focus-visible {
 
 .category-name-cell strong {
   color: #33485a;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -1155,7 +1155,7 @@ textarea:focus-visible {
   max-width: 330px;
   overflow: hidden;
   color: #909ca7;
-  font-size: 9px;
+  font-size: 13px;
   text-overflow: ellipsis;
 }
 
@@ -1177,19 +1177,19 @@ textarea:focus-visible {
 
 .root-label {
   color: #a3adb6;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .count-pill {
   display: inline-grid;
-  min-width: 23px;
-  height: 21px;
+  min-width: 26px;
+  height: 24px;
   place-items: center;
-  padding: 0 6px;
+  padding: 0 7px;
   border-radius: 5px;
   background: #f3f6f8;
   color: #5b6d7e;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 620;
 }
 
@@ -1199,7 +1199,7 @@ textarea:focus-visible {
   gap: 10px;
   padding-top: 17px;
   color: #929eaa;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .content-footer span:first-child {
@@ -1219,7 +1219,7 @@ textarea:focus-visible {
   border: 1px solid #e7ecf0;
   border-radius: 8px;
   background: #fff;
-  font-size: 11px;
+  font-size: 15px;
 }
 
 .loading-dot {
@@ -1251,7 +1251,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 10px;
   color: #647687;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .auth-card {
@@ -1286,7 +1286,7 @@ textarea:focus-visible {
 .auth-card-body h1 {
   margin: 19px 0 6px;
   color: #243648;
-  font-size: 21px;
+  font-size: 26px;
   font-weight: 690;
   letter-spacing: -.035em;
 }
@@ -1294,7 +1294,7 @@ textarea:focus-visible {
 .auth-card-body > p {
   margin: 0 0 22px;
   color: #7b8995;
-  font-size: 11px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -1305,19 +1305,19 @@ textarea:focus-visible {
 
 .stacked-form label {
   color: #405367;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 660;
 }
 
 .stacked-form input {
   width: 100%;
-  height: 40px;
-  padding: 0 11px;
+  height: 44px;
+  padding: 0 12px;
   border: 1px solid #dce4ea;
   border-radius: 5px;
   background: #fff;
   color: #33495b;
-  font-size: 11px;
+  font-size: 15px;
 }
 
 .stacked-form input::placeholder {
@@ -1342,30 +1342,30 @@ textarea:focus-visible {
 }
 
 .setup-notice strong {
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .setup-notice p {
   margin: 6px 0 0;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
 .setup-notice code {
   color: #774a24;
   font-family: var(--font-geist-mono), monospace;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .auth-footnote {
   display: flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 6px;
   border-top: 1px solid #edf0f3;
   color: #8794a0;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .auth-footnote svg {
@@ -1414,7 +1414,7 @@ textarea:focus-visible {
 .modal-header h2 {
   margin: 6px 0 4px;
   color: #293c4e;
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 690;
   letter-spacing: -.035em;
 }
@@ -1422,7 +1422,7 @@ textarea:focus-visible {
 .modal-header p {
   margin: 0;
   color: #7f8d99;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .modal-close {
@@ -1446,7 +1446,7 @@ textarea:focus-visible {
   align-content: start;
   gap: 6px;
   color: #45586a;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 640;
 }
 
@@ -1464,13 +1464,13 @@ textarea:focus-visible {
 .form-field select,
 .form-field textarea {
   width: 100%;
-  min-height: 37px;
-  padding: 8px 10px;
+  min-height: 40px;
+  padding: 9px 11px;
   border: 1px solid #dce4ea;
   border-radius: 5px;
   background: #fff;
   color: #34495b;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 450;
 }
 
@@ -1490,7 +1490,7 @@ textarea:focus-visible {
 
 .price-input {
   display: flex;
-  min-height: 37px;
+  min-height: 40px;
   align-items: center;
   border: 1px solid #dce4ea;
   border-radius: 5px;
@@ -1499,7 +1499,7 @@ textarea:focus-visible {
 
 .price-input > span {
   padding-left: 10px;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .price-input input {
@@ -1516,7 +1516,7 @@ textarea:focus-visible {
 
 .field-note {
   color: #97a2ac;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 450;
 }
 
@@ -1548,12 +1548,12 @@ textarea:focus-visible {
 
 .image-placeholder strong {
   color: #5b6d7d;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .image-placeholder small {
   color: #97a2ac;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .modal-actions {
@@ -1584,11 +1584,11 @@ textarea:focus-visible {
   }
 
   .sidebar .brand strong {
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .sidebar .brand small {
-    font-size: 8px;
+    font-size: 10px;
     letter-spacing: .09em;
   }
 
@@ -1924,8 +1924,12 @@ textarea:focus-visible {
 }
 
 .store-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   background: #fff;
   border-bottom: 1px solid #e8ece6;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 6%);
 }
 
 .store-header-main {
@@ -4082,6 +4086,38 @@ textarea:focus-visible {
   box-shadow: 0 6px 24px rgb(0 0 0 / 12%);
 }
 
+.store-add-to-cart.is-added {
+  background: #1f6a00 !important;
+  border-color: #1f6a00 !important;
+  color: #fff !important;
+}
+
+.store-cart-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(440px, calc(100vw - 36px));
+  border: 1px solid #b8d8ab;
+  border-radius: 6px;
+  background: #f4fbf1;
+  color: #1f4d13;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 16px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 14%);
+}
+
+.store-cart-toast-link {
+  color: #206900;
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
 .store-empty-state {
   display: flex;
   align-items: center;
@@ -5409,13 +5445,13 @@ textarea:focus-visible {
 .storefront-editor-heading h2 {
   margin: 6px 0 4px;
   color: #2b3c4d;
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .storefront-editor-heading p {
   margin: 0;
   color: #8996a3;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -5436,7 +5472,7 @@ textarea:focus-visible {
 
 .admin-image-upload-label {
   color: #45586a;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 640;
 }
 
@@ -5448,12 +5484,12 @@ textarea:focus-visible {
 .admin-image-upload-row > input {
   width: 100%;
   min-width: 0;
-  min-height: 37px;
-  padding: 8px 10px;
+  min-height: 40px;
+  padding: 9px 11px;
   border: 1px solid #dce4ea;
   border-radius: 5px;
   color: #34495b;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .admin-image-upload-button {
@@ -5483,7 +5519,7 @@ textarea:focus-visible {
 
 .admin-image-upload-error {
   color: #a6372c;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .storefront-editor-sections {
