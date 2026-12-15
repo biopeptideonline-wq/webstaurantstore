@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { categories, products } = await readStorefrontCatalog();
   return [
     { url: absoluteSiteUrl("/"), changeFrequency: "weekly", priority: 1 },
-    ...["/terms-of-use", "/privacy-policy", "/returns-policy", "/payment-methods", "/refund-credit", "/shipping-policy"].map((path) => ({
+    ...["/about", "/terms-of-use", "/privacy-policy", "/returns-policy", "/payment-methods", "/refund-credit", "/shipping-policy"].map((path) => ({
       url: absoluteSiteUrl(path),
       changeFrequency: "yearly" as const,
       priority: 0.3,

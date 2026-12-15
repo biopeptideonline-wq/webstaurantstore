@@ -18,8 +18,9 @@ type UploadResponse = {
 };
 
 type UploadConfigResponse = {
-  mode?: "blob" | "local" | "unconfigured";
+  mode?: "blob" | "blob-server" | "local" | "unconfigured";
   configured?: boolean;
+  maxBytes?: number;
   error?: string;
 };
 
@@ -79,6 +80,10 @@ export function AdminImageUpload({
         throw new Error(
           config?.error ?? "Image storage is not configured for this environment.",
         );
+      }
+
+      if (config.mode === "blob-server" && config.maxBytes && file.size > config.maxBytes) {
+        throw new Error("With OIDC-only Blob auth, images uploaded through the server must be 4 MB or smaller.");
       }
 
       if (config.mode === "blob") {

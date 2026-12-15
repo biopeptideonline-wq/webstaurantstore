@@ -15,10 +15,21 @@ const supportedImages: Record<string, string> = {
 };
 
 const MISSING_PRODUCTION_STORAGE_ERROR =
-  "Image storage is not configured for production. Connect a Vercel Blob store (BLOB_READ_WRITE_TOKEN) in your deployment environment.";
+  "Image storage is not configured for production. Connect a Vercel Blob store (OIDC BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN) in your deployment environment.";
+
+function hasReadWriteToken() {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
+}
+
+function hasOidcBlobStorage() {
+  return Boolean(
+    process.env.BLOB_STORE_ID?.trim() &&
+      (process.env.VERCEL_OIDC_TOKEN?.trim() || process.env.VERCEL === "1"),
+  );
+}
 
 function hasBlobStorage() {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
+  return hasReadWriteToken() || hasOidcBlobStorage();
 }
 
 function isProductionRuntime() {
@@ -39,11 +50,19 @@ export async function GET(request: Request) {
   const authError = authErrorResponse(request);
   if (authError) return authError;
 
-  if (hasBlobStorage()) {
+  if (hasReadWriteToken()) {
     return Response.json({
       mode: "blob",
       configured: true,
       maxBytes: MAX_FILE_SIZE,
+    });
+  }
+
+  if (hasOidcBlobStorage()) {
+    return Response.json({
+      mode: "blob-server",
+      configured: true,
+      maxBytes: 4 * 1024 * 1024,
     });
   }
 
@@ -67,12 +86,12 @@ export async function GET(request: Request) {
 }
 
 async function handleBlobClientUpload(request: Request) {
-  if (!hasBlobStorage()) {
+  if (!hasReadWriteToken()) {
     return Response.json(
       {
         error: isProductionRuntime()
-          ? MISSING_PRODUCTION_STORAGE_ERROR
-          : "Vercel Blob is not configured locally (BLOB_READ_WRITE_TOKEN is unset).",
+          ? "Direct client uploads require BLOB_READ_WRITE_TOKEN; use multipart form upload for OIDC."
+          : "Vercel Blob client uploads are not configured locally (BLOB_READ_WRITE_TOKEN is unset).",
       },
       { status: 503 },
     );

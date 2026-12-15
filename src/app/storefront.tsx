@@ -104,7 +104,7 @@ export function StorefrontLayout({ children }: StorefrontProps) {
           <nav className="store-footer-column" aria-label="About and policies">
             <h2>About</h2>
             <ul>
-              <li><Link href="/">About webstaurantstore.shop</Link></li>
+              <li><Link href="/about">About webstaurantstore.shop</Link></li>
               <li><Link href="/privacy-policy">Privacy Policy</Link></li>
               <li><Link href="/terms-of-use">Terms of Use</Link></li>
               <li><Link href="/returns-policy">Returns Policy</Link></li>

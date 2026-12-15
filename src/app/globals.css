@@ -4118,6 +4118,62 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+.store-about-sections {
+  display: grid;
+  gap: 24px;
+  margin-top: 20px;
+  color: #364134;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.store-about-sections h2 {
+  margin: 0 0 10px;
+  color: #1f2a1d;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.store-about-sections p {
+  margin: 0;
+}
+
+.store-about-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.store-about-item {
+  border: 1px solid #e2e8de;
+  border-radius: 6px;
+  background: #fafcf9;
+  padding: 16px 18px;
+}
+
+.store-about-item h3 {
+  margin: 0 0 6px;
+  color: #206900;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.store-about-item a,
+.store-about-links a {
+  color: #007caa;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.store-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .store-empty-state {
   display: flex;
   align-items: center;
