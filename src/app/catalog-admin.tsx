@@ -37,6 +37,7 @@ import { StorefrontContentAdmin } from "./storefront-content-admin";
 import { PolicyContentAdmin } from "./policy-content-admin";
 import { OrdersAdmin } from "./orders-admin";
 import { PaymentMethodsAdmin } from "./payment-methods-admin";
+import { CheckoutPricingAdmin } from "./checkout-pricing-admin";
 
 type Category = {
   id: string;
@@ -667,7 +668,7 @@ export default function CatalogAdmin() {
                 {section === "Storefront" && `Manage ${storefrontNavigation.find((item) => item.id === storefrontPanel)?.label.toLowerCase() ?? "storefront content"} for any page.`}
                 {section === "Policies" && "Edit the policy pages customers can read on your storefront."}
                 {section === "Orders" && "Review guest order requests, update order status, and add carrier tracking details."}
-                {section === "Payments" && "Choose the payment methods customers can select and manage their checkout instructions."}
+                {section === "Payments" && "Set shipping prices, tax rules, and the payment methods customers can use at checkout."}
               </p>
             </div>
             <div className="heading-actions">
@@ -750,7 +751,10 @@ export default function CatalogAdmin() {
           ) : section === "Orders" ? (
             <OrdersAdmin />
           ) : section === "Payments" ? (
-            <PaymentMethodsAdmin />
+            <div className="payments-admin-stack">
+              <CheckoutPricingAdmin />
+              <PaymentMethodsAdmin />
+            </div>
           ) : (
             <StorefrontContentAdmin categories={categories} panel={storefrontPanel} products={products} />
           )}
@@ -762,7 +766,7 @@ export default function CatalogAdmin() {
                 ? "Catalog data is saved in Neon."
                 : "Catalog changes save to Neon after setup."}
             </span>
-            <span>{section === "Storefront" ? "Uploaded images are saved in the site’s public/uploads folder." : section === "Policies" ? "Saved policy text is published on its corresponding storefront page." : section === "Payments" ? "Changes affect new checkout sessions; existing orders retain their recorded method." : "Manage product photos from each product record."}</span>
+            <span>{section === "Storefront" ? "Uploaded images are saved in the site’s public/uploads folder."             : section === "Policies" ? "Saved policy text is published on its corresponding storefront page." : section === "Payments" ? "Shipping, tax, and payment settings affect new orders; existing orders keep their saved breakdown." : "Manage product photos from each product record."}</span>
           </footer>
         </main>
       </div>

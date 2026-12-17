@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { calculateCheckoutTotals, isShippingMethod } from "@/lib/checkout-pricing";
+import { readCheckoutSettings } from "@/lib/checkout-settings-db";
 import { findActivePaymentMethod } from "@/lib/payment-methods";
 import { readPaymentMethods } from "@/lib/payment-methods-db";
 import { readStorefrontCatalog } from "@/lib/storefront-data";
@@ -64,7 +66,13 @@ export async function POST(request: Request) {
       if (!product) throw new Error("A product in your cart is no longer available. Please update your cart.");
       return { productId, name: product.name, sku: product.sku, quantity, unitPrice: product.price };
     });
+    if (!isShippingMethod(body.shippingMethod)) throw new Error("Choose Standard or Express shipping.");
     const subtotal = items.reduce((total, item) => total + item.quantity * item.unitPrice, 0);
+    const checkoutPricing = await readCheckoutSettings();
+    if (!checkoutPricing.configured) {
+      throw new Error("Checkout shipping and tax settings have not been configured yet. Please contact the store.");
+    }
+    const totals = calculateCheckoutTotals(subtotal, body.shippingMethod, checkoutPricing.settings);
     const shippingAddress = readAddress(body.shippingAddress, "Shipping");
     const billingAddress = body.billingSameAsShipping === true
       ? shippingAddress
@@ -72,7 +80,7 @@ export async function POST(request: Request) {
     const orderNumber = await createCustomerOrder({
       email,
       items,
-      subtotal,
+      totals,
       shippingAddress,
       billingAddress,
       paymentMethod: selectedMethod.value,
@@ -81,11 +89,13 @@ export async function POST(request: Request) {
 
     let emailWarning: string | undefined;
     try {
+      const { shippingMethod, ...emailTotals } = totals;
       await sendZohoOrderEmails({
         orderNumber,
         customerEmail: email,
         items,
-        subtotal,
+        ...emailTotals,
+        shippingMethodLabel: shippingMethod === "express" ? "Express" : "Standard",
         paymentMethodLabel: selectedMethod.label,
         shippingAddress,
         billingAddress,
@@ -97,7 +107,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { orderNumber, status: "Order received", ...(emailWarning ? { emailWarning } : {}) },
+      { orderNumber, status: "Order received", totals, ...(emailWarning ? { emailWarning } : {}) },
       { status: 201 },
     );
   } catch (error) {

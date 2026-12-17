@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { readStorefrontCatalog } from "@/lib/storefront-data";
 import { readPaymentMethods } from "@/lib/payment-methods-db";
+import { readCheckoutSettings } from "@/lib/checkout-settings-db";
 import { CheckoutPageContent } from "../shopping-pages";
 import { StorefrontLayout } from "../storefront";
 
@@ -21,12 +22,15 @@ export default function CheckoutPage() {
 }
 
 async function CheckoutCatalog() {
-  const [{ products }, paymentMethods] = await Promise.all([
+  const [{ products }, paymentMethods, checkoutPricing] = await Promise.all([
     readStorefrontCatalog(),
     readPaymentMethods(),
+    readCheckoutSettings(),
   ]);
   return (
     <CheckoutPageContent
+      checkoutPricingConfigured={checkoutPricing.configured}
+      checkoutSettings={checkoutPricing.settings}
       paymentMethods={paymentMethods.filter((method) => method.active)}
       products={products.filter((product) => product.status === "Active")}
     />

@@ -6,6 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Check, CreditCard, Heart, Landmark, LockKeyhole, ShoppingCart, Trash2 } from "lucide-react";
 import type { CatalogProduct } from "@/lib/catalog-db";
+import {
+  calculateCheckoutTotals,
+  type CheckoutSettings,
+  type CheckoutTotals,
+  type ShippingMethod,
+  type TaxPriceMode,
+} from "@/lib/checkout-pricing";
 import { formatPrice } from "@/lib/format-price";
 import { findActivePaymentMethod, paymentMethodLabel, type StorePaymentMethod, type StoredPaymentMethod } from "@/lib/payment-methods";
 import { useStorefrontState } from "./storefront-state";
@@ -94,7 +101,7 @@ export function CartPageContent({ products }: { products: CatalogProduct[] }) {
           <aside className="store-cart-summary">
             <h2>Order Summary</h2>
             <div><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
-            <p>Shipping and taxes are calculated later.</p>
+            <p>Choose your shipping method and see the full total at checkout.</p>
             <Link className="store-checkout-button" href="/checkout">Continue to Checkout</Link>
             <Link className="store-continue-shopping-button" href="/categories/restaurant-equipment">Continue shopping</Link>
           </aside>
@@ -158,7 +165,12 @@ export function WishlistPageContent({ products }: { products: CatalogProduct[] }
   );
 }
 
-export function CheckoutPageContent({ products, paymentMethods }: { products: CatalogProduct[]; paymentMethods: StorePaymentMethod[] }) {
+export function CheckoutPageContent({ products, paymentMethods, checkoutSettings, checkoutPricingConfigured }: {
+  products: CatalogProduct[];
+  paymentMethods: StorePaymentMethod[];
+  checkoutSettings: CheckoutSettings;
+  checkoutPricingConfigured: boolean;
+}) {
   const { cart, clearCart } = useStorefrontState();
   const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -167,9 +179,10 @@ export function CheckoutPageContent({ products, paymentMethods }: { products: Ca
   const [orderEmail, setOrderEmail] = useState("");
   const [orderEmailWarning, setOrderEmailWarning] = useState("");
   const [confirmedItems, setConfirmedItems] = useState<{ productId: string; quantity: number; product: CatalogProduct }[]>([]);
-  const [confirmedSubtotal, setConfirmedSubtotal] = useState(0);
+  const [confirmedTotals, setConfirmedTotals] = useState<CheckoutTotals | null>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [paymentMethod, setPaymentMethod] = useState(paymentMethods[0]?.value ?? "");
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
   const [confirmedPaymentMethodLabel, setConfirmedPaymentMethodLabel] = useState("");
   const [checkoutDetails, setCheckoutDetails] = useState<CheckoutDetails | null>(null);
   const productsById = new Map(products.map((product) => [product.id, product]));
@@ -235,16 +248,17 @@ export function CheckoutPageContent({ products, paymentMethods }: { products: Ca
           billingSameAsShipping: checkoutDetails.billingSameAsShipping,
           billingAddress: checkoutDetails.billingAddress,
           paymentMethod,
+          shippingMethod,
         }),
       });
-      const result = await response.json() as { orderNumber?: string; error?: string; emailWarning?: string };
-      if (!response.ok || !result.orderNumber) throw new Error(result.error || "Unable to submit your order request.");
+      const result = await response.json() as { orderNumber?: string; totals?: CheckoutTotals; error?: string; emailWarning?: string };
+      if (!response.ok || !result.orderNumber || !result.totals) throw new Error(result.error || "Unable to submit your order request.");
       setOrderEmail(checkoutDetails.email);
       setOrderNumber(result.orderNumber);
       setOrderEmailWarning(result.emailWarning ?? "");
       setConfirmedPaymentMethodLabel(selectedPaymentMethod?.label ?? paymentMethodLabel(paymentMethod));
       setConfirmedItems(items);
-      setConfirmedSubtotal(subtotal);
+      setConfirmedTotals(result.totals);
       clearCart();
       setStep(3);
     } catch (submitError) {
@@ -254,7 +268,7 @@ export function CheckoutPageContent({ products, paymentMethods }: { products: Ca
     }
   }
 
-  if (step === 3 && orderNumber) {
+  if (step === 3 && orderNumber && confirmedTotals) {
     const trackingHref = `/track-order?orderNumber=${encodeURIComponent(orderNumber)}&email=${encodeURIComponent(orderEmail)}`;
     return (
       <div className="store-content store-shopping-page">
@@ -268,7 +282,10 @@ export function CheckoutPageContent({ products, paymentMethods }: { products: Ca
           <dl className="store-checkout-confirmation-details">
             <div><dt>Contact email</dt><dd>{orderEmail}</dd></div>
             <div><dt>Preferred payment method</dt><dd>{confirmedPaymentMethodLabel}</dd></div>
-            <div><dt>Order subtotal</dt><dd>{formatPrice(confirmedSubtotal)}</dd></div>
+            <div><dt>Subtotal{confirmedTotals.taxPriceMode === "included" ? " (tax included)" : ""}</dt><dd>{formatPrice(confirmedTotals.subtotal)}</dd></div>
+            <div><dt>{shippingLabel(confirmedTotals.shippingMethod)} shipping</dt><dd>{formatPrice(confirmedTotals.shippingCost)}</dd></div>
+            <div><dt>{taxLabel(confirmedTotals.taxPriceMode)} ({confirmedTotals.taxRatePercent}%)</dt><dd>{formatPrice(confirmedTotals.taxAmount)}</dd></div>
+            <div><dt>Order total</dt><dd>{formatPrice(confirmedTotals.total)}</dd></div>
           </dl>
           <section className="store-checkout-confirmed-items" aria-label="Items in your order">
             {confirmedItems.map((item) => (
@@ -278,7 +295,7 @@ export function CheckoutPageContent({ products, paymentMethods }: { products: Ca
               </div>
             ))}
           </section>
-          <p className="store-checkout-payment-note">No payment has been collected. We’ll confirm shipping, taxes, and your payment instructions before processing the order.</p>
+          <p className="store-checkout-payment-note">No payment has been collected. The total includes your selected shipping and applicable tax; payment instructions will be confirmed before processing.</p>
           <Link className="store-checkout-button store-checkout-confirmation-button" href={trackingHref}>View order status</Link>
         </section>
       </div>
@@ -314,8 +331,15 @@ export function CheckoutPageContent({ products, paymentMethods }: { products: Ca
               {!billingSameAsShipping && <AddressFields prefix="billing" title="Billing address" address={checkoutDetails?.billingAddress} />}
               {error && <p className="store-checkout-error" role="alert">{error}</p>}
             </div>
-            <OrderSummary items={items} subtotal={subtotal}>
-              <button className="store-checkout-button" type="submit">Continue to Review &amp; Payment</button>
+            <OrderSummary
+              checkoutSettings={checkoutSettings}
+              pricingConfigured={checkoutPricingConfigured}
+              items={items}
+              onShippingMethodChange={setShippingMethod}
+              shippingMethod={shippingMethod}
+              subtotal={subtotal}
+            >
+              <button className="store-checkout-button" disabled={!checkoutPricingConfigured} type="submit">Continue to Review &amp; Payment</button>
               <Link href="/cart">Return to cart</Link>
             </OrderSummary>
           </form>
@@ -373,8 +397,15 @@ export function CheckoutPageContent({ products, paymentMethods }: { products: Ca
               </section>
               {error && <p className="store-checkout-error" role="alert">{error}</p>}
             </div>
-            <OrderSummary items={items} subtotal={subtotal}>
-              <button className="store-checkout-button" disabled={submitting || paymentMethods.length === 0} onClick={() => void submitOrderRequest()} type="button">
+            <OrderSummary
+              checkoutSettings={checkoutSettings}
+              pricingConfigured={checkoutPricingConfigured}
+              items={items}
+              onShippingMethodChange={setShippingMethod}
+              shippingMethod={shippingMethod}
+              subtotal={subtotal}
+            >
+              <button className="store-checkout-button" disabled={submitting || paymentMethods.length === 0 || !checkoutPricingConfigured} onClick={() => void submitOrderRequest()} type="button">
                 <LockKeyhole size={16} aria-hidden="true" />
                 {submitting ? "Submitting order…" : "Submit Order Request"}
               </button>
@@ -439,12 +470,21 @@ function CheckoutProgress({ step }: { step: 1 | 2 | 3 }) {
 function OrderSummary({
   items,
   subtotal,
+  checkoutSettings,
+  pricingConfigured,
+  shippingMethod,
+  onShippingMethodChange,
   children,
 }: {
   items: { productId: string; quantity: number; product: CatalogProduct }[];
   subtotal: number;
+  checkoutSettings: CheckoutSettings;
+  pricingConfigured: boolean;
+  shippingMethod: ShippingMethod;
+  onShippingMethodChange: (method: ShippingMethod) => void;
   children: React.ReactNode;
 }) {
+  const totals = calculateCheckoutTotals(subtotal, shippingMethod, checkoutSettings);
   return (
     <aside className="store-checkout-summary">
       <h2>Order summary</h2>
@@ -454,11 +494,43 @@ function OrderSummary({
           <strong>{formatPrice(item.product.price * item.quantity)}</strong>
         </div>
       ))}
-      <div className="store-checkout-total"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
-      <p>Shipping and taxes are confirmed after review.</p>
+      <fieldset className="store-shipping-options">
+        <legend>Choose shipping</legend>
+        {(["standard", "express"] as const).map((method) => (
+          <label className={`store-shipping-option${shippingMethod === method ? " is-selected" : ""}`} key={method}>
+            <input
+              checked={shippingMethod === method}
+              name="shippingMethod"
+              onChange={() => onShippingMethodChange(method)}
+              type="radio"
+              value={method}
+            />
+            <span>{shippingLabel(method)}</span>
+            <strong>{formatPrice(checkoutSettings.shippingRates[method])}</strong>
+          </label>
+        ))}
+      </fieldset>
+      <div className="store-checkout-breakdown">
+        <div><span>Subtotal{totals.taxPriceMode === "included" ? " (tax included)" : ""}</span><strong>{formatPrice(totals.subtotal)}</strong></div>
+        <div><span>{shippingLabel(totals.shippingMethod)} shipping</span><strong>{formatPrice(totals.shippingCost)}</strong></div>
+        <div><span>{taxLabel(totals.taxPriceMode)} ({totals.taxRatePercent}%)</span><strong>{formatPrice(totals.taxAmount)}</strong></div>
+        <div className="store-checkout-grand-total"><span>Total</span><strong>{formatPrice(totals.total)}</strong></div>
+      </div>
+      <p>Tax applies to items and shipping. {totals.taxPriceMode === "included" ? "The tax amount shown is included in the item and shipping prices." : "Tax is added to the total at checkout."}</p>
+      {!pricingConfigured && (
+        <p className="store-checkout-error" role="alert">Shipping and tax prices are not configured yet. Please contact the store before placing an order.</p>
+      )}
       {children}
     </aside>
   );
+}
+
+function shippingLabel(method: ShippingMethod) {
+  return method === "express" ? "Express" : "Standard";
+}
+
+function taxLabel(mode: TaxPriceMode) {
+  return mode === "included" ? "Sales tax included" : "Sales tax";
 }
 
 function PaymentMethodMark({ method }: { method: string }) {
@@ -514,6 +586,14 @@ type TrackedOrder = {
   status: string;
   paymentMethod: StoredPaymentMethod;
   paymentMethodLabel: string;
+  paymentReceived: boolean;
+  shippingMethod: ShippingMethod;
+  shippingCost: number;
+  taxRatePercent: number;
+  taxPriceMode: TaxPriceMode;
+  taxAmount: number;
+  total: number;
+  pricingCalculated: boolean;
   trackingNumber: string | null;
   createdAt: string;
   items: { name: string; sku: string; quantity: number; unitPrice: number }[];
@@ -551,19 +631,21 @@ export function TrackOrderPageContent() {
       <header className="store-shopping-heading">
         <span className="store-eyebrow">ORDER STATUS</span>
         <h1>Track your order</h1>
-        <p>Enter the order number and email address used when you submitted the order.</p>
+        <p>{order ? "Order details are shown below." : "Enter the order number and email address used when you submitted the order."}</p>
       </header>
-      <form className="store-track-form" onSubmit={lookupOrder}>
-        <label className="store-checkout-field">
-          <span>Order number</span>
-          <input autoComplete="off" onChange={(event) => setOrderNumber(event.target.value)} required value={orderNumber} />
-        </label>
-        <label className="store-checkout-field">
-          <span>Email address</span>
-          <input autoComplete="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} />
-        </label>
-        <button className="store-checkout-button" disabled={loading} type="submit">{loading ? "Looking up…" : "Find Order"}</button>
-      </form>
+      {!order && (
+        <form className="store-track-form" onSubmit={lookupOrder}>
+          <label className="store-checkout-field">
+            <span>Order number</span>
+            <input autoComplete="off" onChange={(event) => setOrderNumber(event.target.value)} required value={orderNumber} />
+          </label>
+          <label className="store-checkout-field">
+            <span>Email address</span>
+            <input autoComplete="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} />
+          </label>
+          <button className="store-checkout-button" disabled={loading} type="submit">{loading ? "Looking up…" : "Find Order"}</button>
+        </form>
+      )}
       {error && <p className="store-checkout-error" role="alert">{error}</p>}
       {order && (
         <section className="store-tracked-order" aria-live="polite">
@@ -575,6 +657,14 @@ export function TrackOrderPageContent() {
             <span>Status</span>
             <strong>{order.status}</strong>
           </div>
+          {(order.paymentReceived || ["Confirmed", "Processing", "Shipped", "Delivered"].includes(order.status)) && (
+            <div className="store-tracked-payment-status">
+              <span>Payment status</span>
+              <strong className={order.paymentReceived ? "is-received" : "is-pending"}>
+                {order.paymentReceived ? "Payment received" : "Order confirmed — payment pending"}
+              </strong>
+            </div>
+          )}
           <div>
             <span>Preferred payment method</span>
             <strong>{order.paymentMethodLabel || paymentMethodLabel(order.paymentMethod)}</strong>
@@ -591,7 +681,19 @@ export function TrackOrderPageContent() {
               <strong>{formatPrice(item.unitPrice * item.quantity)}</strong>
             </div>
           ))}
-          <div className="store-tracked-order-total"><span>Subtotal</span><strong>{formatPrice(order.subtotal)}</strong></div>
+          <div className="store-tracked-order-total">
+            <span>Subtotal{order.pricingCalculated && order.taxPriceMode === "included" ? " (tax included)" : ""}</span>
+            <strong>{formatPrice(order.subtotal)}</strong>
+          </div>
+          {order.pricingCalculated ? (
+            <>
+              <div className="store-tracked-order-total"><span>{shippingLabel(order.shippingMethod)} shipping</span><strong>{formatPrice(order.shippingCost)}</strong></div>
+              <div className="store-tracked-order-total"><span>{taxLabel(order.taxPriceMode)} ({order.taxRatePercent}%)</span><strong>{formatPrice(order.taxAmount)}</strong></div>
+              <div className="store-tracked-order-total"><span>Order total</span><strong>{formatPrice(order.total)}</strong></div>
+            </>
+          ) : (
+            <p>Shipping and tax have not been confirmed yet. The subtotal above is not the final order total.</p>
+          )}
           {!order.trackingNumber && <p>Carrier tracking details will appear here once they are added to the order.</p>}
         </section>
       )}

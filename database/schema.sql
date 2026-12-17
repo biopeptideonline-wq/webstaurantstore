@@ -69,6 +69,14 @@ CREATE TABLE IF NOT EXISTS customer_orders (
   status text NOT NULL DEFAULT 'Order received',
   payment_method text NOT NULL DEFAULT 'not-selected',
   payment_method_label text NOT NULL DEFAULT 'Payment method',
+  payment_received boolean NOT NULL DEFAULT false,
+  shipping_method text NOT NULL DEFAULT 'standard',
+  shipping_cost numeric(12, 2) NOT NULL DEFAULT 0,
+  tax_rate_percent numeric(5, 2) NOT NULL DEFAULT 0,
+  tax_price_mode text NOT NULL DEFAULT 'excluded',
+  tax_amount numeric(12, 2) NOT NULL DEFAULT 0,
+  total numeric(12, 2) NOT NULL DEFAULT 0,
+  pricing_calculated boolean NOT NULL DEFAULT false,
   tracking_number text,
   items jsonb NOT NULL,
   subtotal numeric(12, 2) NOT NULL,
@@ -77,9 +85,36 @@ CREATE TABLE IF NOT EXISTS customer_orders (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE customer_orders
+  ADD COLUMN IF NOT EXISTS payment_received boolean NOT NULL DEFAULT false;
+ALTER TABLE customer_orders
+  ADD COLUMN IF NOT EXISTS shipping_method text NOT NULL DEFAULT 'standard';
+ALTER TABLE customer_orders
+  ADD COLUMN IF NOT EXISTS shipping_cost numeric(12, 2) NOT NULL DEFAULT 0;
+ALTER TABLE customer_orders
+  ADD COLUMN IF NOT EXISTS tax_rate_percent numeric(5, 2) NOT NULL DEFAULT 0;
+ALTER TABLE customer_orders
+  ADD COLUMN IF NOT EXISTS tax_price_mode text NOT NULL DEFAULT 'excluded';
+ALTER TABLE customer_orders
+  ADD COLUMN IF NOT EXISTS tax_amount numeric(12, 2) NOT NULL DEFAULT 0;
+ALTER TABLE customer_orders
+  ADD COLUMN IF NOT EXISTS total numeric(12, 2) NOT NULL DEFAULT 0;
+ALTER TABLE customer_orders
+  ADD COLUMN IF NOT EXISTS pricing_calculated boolean NOT NULL DEFAULT false;
+
+UPDATE customer_orders
+SET total = subtotal + shipping_cost + tax_amount
+WHERE total = 0 AND subtotal + shipping_cost + tax_amount > 0;
+
 CREATE TABLE IF NOT EXISTS store_payment_method_config (
   config_key text PRIMARY KEY,
   methods jsonb NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS store_checkout_settings (
+  config_key text PRIMARY KEY,
+  settings jsonb NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 

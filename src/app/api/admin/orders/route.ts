@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { hasAdminSession, isAdminAuthConfigured } from "@/lib/admin-auth";
 import { listCustomerOrders, updateCustomerOrder } from "@/lib/orders-db";
 
-const orderStatuses = ["Order received", "Processing", "Shipped", "Delivered", "Cancelled"];
+const orderStatuses = ["Order received", "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled"];
 
 function authorized(request: Request) {
   if (!isAdminAuthConfigured()) {
@@ -40,11 +40,12 @@ export async function PATCH(request: Request) {
   const orderNumber = typeof update.orderNumber === "string" ? update.orderNumber.trim() : "";
   const status = typeof update.status === "string" ? update.status : "";
   const trackingNumber = typeof update.trackingNumber === "string" ? update.trackingNumber.trim() : "";
-  if (!orderNumber || !orderStatuses.includes(status) || trackingNumber.length > 120) {
-    return NextResponse.json({ error: "Enter a valid order status and tracking number." }, { status: 400 });
+  const paymentReceived = update.paymentReceived;
+  if (!orderNumber || !orderStatuses.includes(status) || typeof paymentReceived !== "boolean" || trackingNumber.length > 120) {
+    return NextResponse.json({ error: "Enter a valid order status, payment status, and tracking number." }, { status: 400 });
   }
   try {
-    const updated = await updateCustomerOrder(orderNumber, status, trackingNumber);
+    const updated = await updateCustomerOrder(orderNumber, status, trackingNumber, paymentReceived);
     return updated
       ? NextResponse.json({ saved: true })
       : NextResponse.json({ error: "Order not found." }, { status: 404 });
